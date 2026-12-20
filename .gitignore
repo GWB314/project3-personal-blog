@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.vscode/
+.DS_Store
+
+# Local database created by manage.py migrate
+Blog/db.sqlite3
+
+# Local build output of the report
+report/main.aux
+report/main.log
+report/main.out
+report/*.pdf

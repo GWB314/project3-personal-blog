@@ -1,0 +1,12 @@
+{% extends 'blogs/base.html' %}
+
+{% block title %}403 Forbidden{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="font-size:22px;margin:0 0 14px">403 Forbidden</h1>
+    <p>{{ exception }}</p>
+    <p class="muted">You are signed in as <strong>{{ user.username }}</strong>. Only the author of a post can edit it.</p>
+    <p style="margin-top:20px"><a class="button" href="{% url 'blogs:home' %}">Back to all posts</a></p>
+</div>
+{% endblock %}

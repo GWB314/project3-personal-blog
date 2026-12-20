@@ -1,0 +1,374 @@
+% ============================================================
+%  深圳大学实验报告模板（SZU Experiment Report Template）
+%  Project 3: Django personal blog
+%  Compile with XeLaTeX.
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ----------------------------
+% 中文与字体支持
+% ----------------------------
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+
+% ----------------------------
+% 页面设置与常用宏包
+% ----------------------------
+\usepackage{geometry}
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{verbatim}
+\usepackage{float}
+\usepackage{xurl}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+
+% ----------------------------
+% 本人实现部分的标注配色
+% ----------------------------
+\definecolor{studentred}{HTML}{C0392B}
+\definecolor{studentbg}{HTML}{FDF1EC}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{studentred}\bfseries,
+  commentstyle=\color{black!55}\itshape,
+  backgroundcolor=\color{studentbg},
+  frame=single,
+  framerule=0.9pt,
+  rulecolor=\color{studentred},
+  xleftmargin=3pt,
+  xrightmargin=3pt,
+  aboveskip=5pt,
+  belowskip=5pt,
+  showstringspaces=false,
+  breaklines=true,
+  keepspaces=true,
+  columns=fullflexible,
+}
+
+% ----------------------------
+% 排版微调
+% ----------------------------
+\setlength{\emergencystretch}{2em}
+\setlength{\intextsep}{6pt}
+\makeatletter
+\renewcommand\verbatim@font{\small\ttfamily}
+\makeatother
+
+% ----------------------------
+% 页眉页脚
+% ----------------------------
+\fancyhf{}
+\fancyhead[C]{}
+\fancyhead[R]{}
+
+\begin{document}
+
+% ============================================================
+% 封面页
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 验 \ 报 告}}\\[1.5cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{\large Project 3: Django Personal Blog}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{樊超}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报\hspace{0.92em}告\hspace{0.92em}人}}
+\underline{\makebox[3cm][c]{古维滨}}
+\hspace{0.5cm}
+\textbf{学号}\hspace{0.18cm}
+\underline{\makebox[3cm][c]{2025040079}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026.12.20}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026.12.20}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+% 正文部分
+% ============================================================
+
+\section{Objectives}
+
+Project 3 asks for a personal blog built with Django. A visitor has to be able
+to read the homepage and every post without signing in. A signed-in user can
+write a new post; the author of a post can edit it later; and a different
+signed-in user has to be refused. This report describes the pages, the data
+model and the request flow of the submitted implementation, and then shows
+evidence from the working site for each of those rules.
+
+\section{Overview}
+
+A post is one row of the \texttt{BlogPost} model. It stores a title
+(\texttt{CharField}, maximum length 160), the full text, the creation time
+(\texttt{auto\_now\_add=True}) and an owner link to Django's user model. Only
+the title and the text are typed by an author: the date is set when the row is
+first saved, and the owner is always taken from the signed-in request.
+
+\begin{lstlisting}
+class BlogPost(models.Model):
+    title = models.CharField(max_length=160)
+    text = models.TextField()
+    date_added = models.DateTimeField(auto_now_add=True)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Pages of the blog and who may use them.}
+\label{tab:routes}
+\begin{tabular}{lll}
+\hline
+Action & Path & Who can use it \\
+\hline
+Browse all posts & \texttt{/} & anyone \\
+Read one post & \texttt{/posts/<pk>/} & anyone \\
+Write a post & \texttt{/posts/new/} & signed-in user \\
+Edit a post & \texttt{/posts/<pk>/edit/} & owner only \\
+Sign in / out & \texttt{/accounts/login/}, \texttt{/accounts/logout/} & anyone \\
+\hline
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Page flow.} A request is sent to the project URL list in
+\texttt{Blog/urls.py}; blog paths are passed to \texttt{blogs/urls.py}, which
+picks one of four view functions in \texttt{blogs/views.py}. The view asks the
+model for data, passes the data to a template under
+\texttt{blogs/templates/blogs/}, and returns the rendered HTML.
+
+\begin{enumerate}[itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=2.4em]
+    \item \textbf{Home.} \texttt{GET /} calls \texttt{home}. It reads
+    \texttt{BlogPost.objects.order\_by('-date\_added', '-pk')} and passes all
+    rows to \texttt{home.html}; each row shows its title and date and links to
+    \texttt{/posts/<pk>/}. The view never checks \texttt{request.user} for
+    reading, so guests see the same list as signed-in users.
+    \item \textbf{One post.} \texttt{GET /posts/<pk>/} calls \texttt{detail};
+    \texttt{get\_object\_or\_404(BlogPost, pk=pk)} returns one object and
+    \texttt{detail.html} shows its full text. A missing pk gives 404.
+    \item \textbf{New post.} \texttt{GET /posts/new/} shows a blank
+    \texttt{PostForm}. A \texttt{POST} validates the form, attaches the owner
+    from \texttt{request.user}, saves one row and redirects (302) to the new
+    detail page.
+    \item \textbf{Edit post.} \texttt{GET /posts/<pk>/edit/} loads the existing
+    row into a \texttt{PostForm} with \texttt{instance=post}. A \texttt{POST}
+    validates and saves the same instance, then redirects to the detail page.
+\end{enumerate}
+
+\section{Implementations}
+
+\noindent\textcolor{studentred}{\textbf{Red marks the code and interface written for this submission.}}
+Django's built-in user model, login views and admin site are used as supplied.
+
+Create and edit share one \texttt{PostForm} class; the \texttt{instance}
+argument decides whether \texttt{form.save()} inserts a row or updates the
+loaded one:
+
+\begin{lstlisting}
+class PostForm(forms.ModelForm):
+    class Meta:
+        model = BlogPost
+        fields = ['title', 'text']
+...
+form = PostForm(request.POST)                   # create
+form = PostForm(request.POST, instance=post)    # update the same row
+\end{lstlisting}
+
+The two writing views are decorated with \texttt{@login\_required}. A guest is
+sent to \texttt{/accounts/login/?next=...} before the view body runs. In
+\texttt{edit\_post}, after the login check, the saved post is loaded and its
+owner is compared with \texttt{request.user} before the form is processed:
+
+\begin{lstlisting}
+@login_required
+def edit_post(request, pk):
+    post = get_object_or_404(BlogPost, pk=pk)
+    if post.owner != request.user:
+        raise PermissionDenied('You can only edit your own posts.')
+    if request.method == 'POST':
+        form = PostForm(request.POST, instance=post)
+        if form.is_valid():
+            form.save()
+            return redirect('blogs:detail', pk=post.pk)
+    ...
+\end{lstlisting}
+
+The Edit link is only a reading aid; the 403 comes from the check above. On
+create the owner is set from \texttt{request.user}, never from the browser, and
+a successful \texttt{POST} redirects to the article (post/redirect/get).
+
+\section{Results}
+
+The site ran locally with \texttt{python manage.py runserver}. The demo
+database has accounts \texttt{mina}, \texttt{kai} and superuser \texttt{gwb}.
+Figure~\ref{fig:home} is the guest homepage: introduction, both posts with
+title, date and author, and only a Sign in link.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.66\linewidth]{figs/01_public_homepage.png}
+    \caption{The public homepage opened without signing in. Both posts show
+    their title, date (December 20, 2026) and author; no Edit link is offered.}
+    \label{fig:home}
+\end{figure}
+
+Figure~\ref{fig:edit} shows the page after Mina (author) saves an edit to her
+own post: the ``Post updated.'' message and the new title are visible.
+Figure~\ref{fig:deny} shows Kai, signed in as himself, opening the same edit
+URL: HTTP 403 with ``You can only edit your own posts.'', title unchanged.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.58\linewidth]{figs/03_edit_saved_mina.png}
+    \caption{An edit saved by the author Mina. The title now reads ``Why I
+    rebuilt an OpenCLIP vision encoder in plain NumPy'' and the row is still
+    post 1.}
+    \label{fig:edit}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.54\linewidth]{figs/04_kai_403.png}
+    \caption{Kai, signed in as himself, opens \mbox{/posts/1/edit/}: HTTP 403,
+    and Mina's title is unchanged.}
+    \label{fig:deny}
+\end{figure}
+
+Table~\ref{tab:checks} lists the checks run with Django's test client; all 24
+assertions pass.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Page-flow checks run with Django's test client.}
+\label{tab:checks}
+\begin{tabular}{lll}
+\hline
+Check & Evidence & Result \\
+\hline
+guest opens homepage / a post & HTTP 200, title, date, full text & PASS \\
+guest tries new / edit & HTTP 302 to \texttt{/accounts/login/} & PASS \\
+guest POST / new & no new row created & PASS \\
+Mina publishes a post & new row with owner \texttt{mina} & PASS \\
+Mina edits her title & same pk, row count unchanged & PASS \\
+empty title on edit & HTTP 200 with error, title unchanged & PASS \\
+Kai opens Mina's edit URL & HTTP 403, title unchanged & PASS \\
+admin lists BlogPost rows & HTTP 200 & PASS \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+
+The most important decision was to check permissions in the view rather than
+only in the template. A template can hide a link, but a user can still type
+the edit URL. The combination of \texttt{@login\_required} and the owner
+comparison covers both cases: a guest is sent to sign in (302), while a
+different signed-in user is refused with 403 and the form never runs. Both
+screenshots above come from the same URL, reached by two different accounts.
+
+The edit and create forms share one \texttt{PostForm} class. On create the view
+calls \texttt{form.save(commit=False)}, adds \texttt{request.user} as owner and
+saves; on edit it passes \texttt{instance=post}, so \texttt{form.save()} updates
+the row that was loaded. The row count check confirms that an edit does not
+insert a duplicate. The same reason explains why the homepage and the article
+page always show the same title: both read the same row.
+
+\textbf{Limitations.} Authentication uses Django's built-in login/logout and
+session table; there is no public registration page, as the brief only asks
+for accounts for a class demonstration. The project runs with
+\texttt{DEBUG=True} and a local SQLite file, and the homepage loads all posts
+at once; it is not ready to deploy.
+
+\textbf{Next steps.} I would add registration with \texttt{UserCreationForm},
+move secrets to environment variables, add pagination and more tests before
+deploying with a production database.
+
+\textbf{Contributions and assistance.} The project layout (the \texttt{Blog}
+project with the \texttt{blogs} app), its code, templates, seed script and this
+report are my work; Django supplies the user model, login/logout views, admin
+site, session middleware and template engine. I used an AI assistant to help
+write the code and the report, ran the whole flow, inspected every screenshot
+and can explain every line submitted. Repository:
+\url{https://github.com/GWB314/project3-personal-blog}.
+
+\newpage
+
+% ============================================================
+% 批阅与成绩评定页
+% ============================================================
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick]
+    ($(current page.north west)+(2cm,-3cm)$)
+    rectangle
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+\noindent \textbf{备注：}
+
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+\end{document}
