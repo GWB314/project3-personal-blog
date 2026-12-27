@@ -16,18 +16,20 @@ Open a terminal in this directory (`P3博客/`), then:
 
 ```powershell
 cd Blog
-..\..\.venv\Scripts\python.exe -m pip install -r requirements.txt
-..\..\.venv\Scripts\python.exe manage.py migrate
-..\..\.venv\Scripts\python.exe ..\seed_demo.py
-..\..\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8001
+python -m pip install -r requirements.txt
+python manage.py migrate
+python ..\seed_demo.py
+python manage.py runserver 127.0.0.1:8001
 ```
 
 Then open <http://127.0.0.1:8001/>.
 
-`..\..\.venv\Scripts\python.exe` is the virtual environment used on the
-submitting machine (it is not part of the repository). On another machine,
-replace it with your own `python`, or create a fresh environment first:
-`python -m venv .venv`, then use that interpreter.
+On the submitting machine the virtual environment is at
+`C:\Users\huawei\Desktop\Python程序设计\FInal_project\.venv` (it is not part
+of the repository). If `python` is not on PATH, call
+`C:\Users\huawei\Desktop\Python程序设计\FInal_project\.venv\Scripts\python.exe`
+instead of `python` above. On another machine, use your own Python, or create
+a fresh environment first: `python -m venv .venv`, then use that interpreter.
 
 The database file `Blog/db.sqlite3` is not committed; `manage.py migrate`
 creates it, and `seed_demo.py` creates the demo accounts and two starter posts.
@@ -101,7 +103,7 @@ At the repository root:
 From `P3博客/` (after `migrate` and `seed_demo.py`):
 
 ```powershell
-..\.venv\Scripts\python.exe verify_blog.py
+python verify_blog.py
 ```
 
 It checks the public homepage and detail page, the guest redirects, creating and
