@@ -39,7 +39,7 @@
 <div class="article-body">{{ post.text }}</div>
 
 <section class="byline">
-    <div class="byline-mark">{{ post.owner.username|slice:":2"|upper }}</div>
+    <div class="byline-mark">{{ post.owner.username|slice:":1"|upper }}</div>
     <div class="byline-text">
         <strong>作者：{{ post.owner.username }}</strong>
         <span>发布于 {{ post.date_added|date:"Y年n月j日" }}</span>

@@ -22,6 +22,7 @@
 
 \usepackage{longtable}
 \usepackage{graphicx}
+\usepackage{subcaption}
 \usepackage{fancyhdr}
 \usepackage{tikz}
 \usetikzlibrary{calc}
@@ -105,10 +106,10 @@
 \underline{\makebox[3cm][c]{2025040079}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{实验时间}}
-\underline{\makebox[8cm][c]{2026.12.20}}}\\[0.5cm]
+\underline{\makebox[8cm][c]{2026.12.27}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{提交时间}}
-\underline{\makebox[8cm][c]{2026.12.20}}}\\[1.5cm]
+\underline{\makebox[8cm][c]{2026.12.27}}}\\[1.5cm]
 
     \vfill
     \Large{\textbf{教务处制}}
@@ -209,53 +210,77 @@ def edit_post(request, pk):
 
 \section{运行结果与证据}
 
-网站在本地用 \texttt{python manage.py runserver} 运行。演示数据库里有三个账号：\texttt{mina}、\texttt{kai} 和超级用户 \texttt{gwb}。图~\ref{fig:home} 是游客看到的首页：作者介绍、两篇文章的标题、日期和作者，右上角只有“登录”。
+网站在本地用 \texttt{python manage.py runserver} 运行，演示数据库里有 \texttt{mina}、\texttt{kai} 和超级用户 \texttt{gwb} 三个账号。两篇初始文章分别属于 Kai（2026 年 12 月 20 日）和 Mina（2026 年 12 月 18 日）；图~\ref{fig:home} 是游客看到的首页，两篇文章按日期倒序排列，右上角只有“登录”。
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.56\linewidth]{figs/01_public_homepage.png}
-    \caption{未登录游客看到的公开首页。两篇文章都显示标题、日期（2026 年 12 月 20 日）和作者，页面没有“编辑”链接。}
-    \label{fig:home}
+    \begin{subfigure}[t]{0.43\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/01_public_homepage.png}
+        \caption{公开首页（游客）}
+        \label{fig:home}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.43\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/02_edit_form_mina.png}
+        \caption{Mina 的编辑表单（自动回填）}
+        \label{fig:editform}
+    \end{subfigure}
+    \caption{公开首页与作者编辑入口（浏览器窗口截图，地址栏可见）。左图两篇文章的日期分别为 2026 年 12 月 20 日和 12 月 18 日，页面没有“编辑”链接；右图是 Mina 打开编辑页面时，表单自动加载原文章内容，地址栏为 \texttt{/posts/1/edit/}，右上角显示登录身份 mina。}
+    \label{fig:home_edit}
 \end{figure}
 
-图~\ref{fig:edit} 是作者 Mina 修改自己文章并保存后的页面：顶部出现“文章已更新。”，标题变成新的中文标题，页面仍显示作者 mina 和“编辑本文”按钮。图~\ref{fig:deny} 是 Kai 登录后打开同一个编辑地址 \texttt{/posts/1/edit/} 的结果：HTTP 403，页面提示“你只能编辑自己的文章。”，文章标题保持不变。
+Mina 修改标题并保存后进入图~\ref{fig:saved}：顶部出现“文章已更新。”，地址栏为 \texttt{/posts/1/}，文章编号仍是 1。图~\ref{fig:deny} 是 Kai 登录后访问同一编辑地址 \texttt{/posts/1/edit/} 的结果：右上角显示 kai，服务端返回 HTTP 403 和“你只能编辑自己的文章。”，文章标题没有被改动。
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.48\linewidth]{figs/03_edit_saved_mina.png}
-    \caption{作者 Mina 保存修改后的文章页。标题已经更新，文章编号仍是 1。}
-    \label{fig:edit}
+    \begin{subfigure}[t]{0.43\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/03_edit_saved_mina.png}
+        \caption{Mina 保存修改后的文章页}
+        \label{fig:saved}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.43\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/04_kai_403.png}
+        \caption{Kai 访问同一编辑地址被拒绝}
+        \label{fig:deny}
+    \end{subfigure}
+    \caption{登录身份—执行操作—实际结果。左：Mina 登录，保存修改后地址栏为 \texttt{/posts/1/}，页面显示“文章已更新。”；右：Kai 登录，访问 \texttt{/posts/1/edit/}，服务器返回 403，标题不变。}
+    \label{fig:edit_deny}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.44\linewidth]{figs/04_kai_403.png}
-    \caption{Kai 登录后打开 \texttt{/posts/1/edit/}：服务器返回 403，页面显示“你只能编辑自己的文章。”，Mina 的标题没有被改动。}
-    \label{fig:deny}
-\end{figure}
-
-表~\ref{tab:checks} 是 Django 测试客户端执行的页面流程检查结果，共 24 项全部通过。
+表~\ref{tab:checks} 汇总实际运行的检查：Django 自带测试 20 个全部通过，独立脚本 \texttt{verify\_blog.py} 的 24 项检查也全部通过（包括伪造 \texttt{owner} 字段和修改正文两个补充场景）。
 
 \begin{table}[H]
 \centering
-\small
-\caption{用 Django 测试客户端执行的页面流程检查}
+\footnotesize
+\caption{实际运行的页面流程检查与测试结果}
 \label{tab:checks}
 \begin{tabular}{lll}
 \hline
 检查项 & 证据 & 结果 \\
 \hline
-游客打开首页与文章页 & HTTP 200，标题、日期、全文存在 & 通过 \\
-游客访问新建 / 编辑页 & HTTP 302 跳转到 \texttt{/accounts/login/} & 通过 \\
-游客提交新建表单 & 没有新增文章 & 通过 \\
-Mina 发表文章 & 新行的作者为 \texttt{mina} & 通过 \\
-Mina 修改自己的标题 & 同一 pk，文章行数不变 & 通过 \\
-编辑时提交空标题 & HTTP 200 显示表单错误，标题不变 & 通过 \\
-Kai 打开 Mina 的编辑页 & HTTP 403，标题不变 & 通过 \\
-管理员后台列出文章 & HTTP 200 & 通过 \\
+游客读首页 / 文章 / 错误 pk & HTTP 200/404，按日期倒序 & 通过 \\
+游客访问新建 / 编辑页并提交 & 302 跳转登录，无新增文章 & 通过 \\
+Mina 发表文章（含伪造 owner） & 作者始终为 \texttt{mina} & 通过 \\
+Mina 编辑标题、正文（含伪造 owner） & 同一 pk，文章行数不变 & 通过 \\
+空标题与脚本标签 & 表单报错、HTML 自动转义 & 通过 \\
+Kai 访问或提交 Mina 的编辑页 & HTTP 403，标题和正文不变 & 通过 \\
+Kai 编辑自己的文章 & 302 重定向，标题更新成功 & 通过 \\
+\texttt{manage.py test} / \texttt{verify\_blog.py} & 20/20 / 24/24 & 通过 \\
 \hline
 \end{tabular}
 \end{table}
+
+管理员 \texttt{gwb} 登录后台后，Django Admin 的文章列表显示两篇文章的标题、作者和创建时间（图~\ref{fig:admin}），作者列与前台显示的作者一致。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.29\linewidth]{figs/05_admin_post_list.png}
+    \caption{Django 管理后台的文章列表（地址栏 \texttt{/admin/blogs/blogpost/}）：管理员 gwb 登录后看到两篇文章及其作者、创建时间。}
+    \label{fig:admin}
+\end{figure}
 
 \section{讨论}
 
@@ -265,11 +290,12 @@ Kai 打开 Mina 的编辑页 & HTTP 403，标题不变 & 通过 \\
 
 \textbf{局限与不足。} 登录/退出使用 Django 自带认证和会话表；作业只要求准备演示账号，所以没有公开注册页面。项目仍运行在 \texttt{DEBUG=True} 和本地 SQLite 上，首页一次加载全部文章，尚不适合直接部署。
 
-\textbf{下一步。} 后续可加入 \texttt{UserCreationForm} 注册，把密钥和调试开关移到环境变量，增加分页和测试，再部署到生产数据库。
+\textbf{下一步。} 后续可加入注册、环境变量配置和分页后再部署。
 
-\textbf{贡献与协助。} 项目骨架、模型、表单、视图、路由、模板、\texttt{seed\_demo.py} 和本报告均为本人完成；Django 提供用户模型、登录/退出视图、后台、会话中间件和模板引擎。编写时使用了 AI 助手辅助，我运行了完整流程并检查了全部截图，能解释提交的每一行代码。仓库：\url{https://github.com/GWB314/project3-personal-blog}。
+\textbf{贡献与协助。} 项目骨架、模型、表单、视图、路由、模板、\texttt{seed\_demo.py}、\texttt{blogs/tests.py} 和本报告均为本人完成；Django 提供用户模型、登录/退出视图、后台和模板引擎。编写时使用 AI 助手辅助代码编写、问题排查和文字润色，我运行了完整流程并检查了全部截图。仓库：\url{https://github.com/GWB314/project3-personal-blog}。
 
 \newpage
+\thispagestyle{empty}
 
 % ============================================================
 % 批阅与成绩评定页
@@ -278,7 +304,7 @@ Kai 打开 Mina 的编辑页 & HTTP 403，标题不变 & 通过 \\
   \draw[thick]
     ($(current page.north west)+(2cm,-3cm)$)
     rectangle
-    ($(current page.south east)+(-2cm,3.5cm)$);
+    ($(current page.south east)+(-2cm,4.2cm)$);
 \end{tikzpicture}
 
 \vspace{1cm}
@@ -309,7 +335,7 @@ Kai 打开 Mina 的编辑页 & HTTP 403，标题不变 & 通过 \\
     anchor=north west,
     inner sep=0pt,
     text width=\dimexpr\paperwidth-4cm\relax
-  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+  ] at ($(current page.south west)+(2cm,3.2cm)$) {
     \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
       \small
       \noindent

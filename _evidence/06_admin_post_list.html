@@ -80,7 +80,7 @@
                 <a href="/admin/password_change/">修改密码</a> /
                 
                 <form id="logout-form" method="post" action="/admin/logout/">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="YQd2MeaXRdKBJg5Wc4PP7Br8ldW2EvcdCkHSqr0NB4mo4dKQKHLUtGr5vyvAxiBT">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="BiwFeuxH9OZMAVTUFEmZz8i9nldCaJefgejVXscdaLQmnGfzFFv995TrzzfTGL8i">
                     <button type="submit">注销</button>
                 </form>
                 
@@ -254,18 +254,63 @@
           
   <div id="content-main">
     
-    <div class="module" id="changelist">
+    <div class="module filtered" id="changelist">
       <div class="changelist-form-container">
         
+          
+          <search id="changelist-filter" aria-labelledby="changelist-filter-header">
+            <h2 id="changelist-filter-header">过滤器</h2>
+            <div id="changelist-filter-extra-actions">
+              <h3>
+                <a href="?_facets=True" class="viewlink">显示计数</a>
+              </h3>
+              
+            </div>
+            
+<details data-filter-title="作者" open>
+  <summary>
+     以 作者
+  </summary>
+  <ul>
+  
+    <li class="selected">
+    <a href="?">全部</a></li>
+  
+    <li>
+    <a href="?owner__id__exact=3">gwb</a></li>
+  
+    <li>
+    <a href="?owner__id__exact=2">kai</a></li>
+  
+    <li>
+    <a href="?owner__id__exact=1">mina</a></li>
+  
+  </ul>
+</details>
+
+          </search>
           
         
         <div>
           
 
+<div id="toolbar">
+<h2 id="changelist-search-form" class="visually-hidden">搜索 文章</h2>
+<form id="changelist-search" method="get" role="search" aria-labelledby="changelist-search-form">
+<div><!-- DIV needed for valid HTML -->
+<label for="searchbar"><img src="/static/admin/img/search.svg" alt="Search"></label>
+<input type="text" size="40" name="q" value="" id="searchbar">
+<input type="submit" value="搜索">
+
+
+</div>
+
+</form></div>
+
 
           
 
-          <form id="changelist-form" method="post" novalidate><input type="hidden" name="csrfmiddlewaretoken" value="YQd2MeaXRdKBJg5Wc4PP7Br8ldW2EvcdCkHSqr0NB4mo4dKQKHLUtGr5vyvAxiBT">
+          <form id="changelist-form" method="post" novalidate><input type="hidden" name="csrfmiddlewaretoken" value="BiwFeuxH9OZMAVTUFEmZz8i9nldCaJefgejVXscdaLQmnGfzFFv995TrzzfTGL8i">
           
 
           
@@ -305,9 +350,19 @@
    <div class="text"><span><input type="checkbox" id="action-toggle" aria-label="选择此页面上的所有对象执行操作"></span></div>
    <div class="clear"></div>
 </th>
-<th scope="col" class="sortable column-__str__">
+<th scope="col" class="sortable column-title">
    
-   <div class="text"><a role="button" href="?o=1">文章</a></div>
+   <div class="text"><a role="button" href="?o=1">标题</a></div>
+   <div class="clear"></div>
+</th>
+<th scope="col" class="sortable column-owner">
+   
+   <div class="text"><a role="button" href="?o=2">作者</a></div>
+   <div class="clear"></div>
+</th>
+<th scope="col" class="sortable column-date_added">
+   
+   <div class="text"><a role="button" href="?o=3">创建时间</a></div>
    <div class="clear"></div>
 </th>
 </tr>
@@ -315,13 +370,13 @@
 <tbody>
 
 
-<tr><td class="action-checkbox"><input type="checkbox" name="_selected_action" value="5" class="action-select" aria-label="选择此对象执行操作 - 测试文章：修改后的决策边界说明"></td><th class="field-__str__"><a href="/admin/blogs/blogpost/5/change/">测试文章：修改后的决策边界说明</a></th></tr>
+<tr><td class="action-checkbox"><input type="checkbox" name="_selected_action" value="7" class="action-select" aria-label="选择此对象执行操作 - 测试文章：修改后的决策边界说明"></td><th class="field-title"><a href="/admin/blogs/blogpost/7/change/">测试文章：修改后的决策边界说明</a></th><td class="field-owner nowrap">mina</td><td class="field-date_added nowrap">2026年12月27日 23:55</td></tr>
 
 
-<tr><td class="action-checkbox"><input type="checkbox" name="_selected_action" value="2" class="action-select" aria-label="选择此对象执行操作 - 画出分类器的决策区域，而不只是描述它"></td><th class="field-__str__"><a href="/admin/blogs/blogpost/2/change/">画出分类器的决策区域，而不只是描述它</a></th></tr>
+<tr><td class="action-checkbox"><input type="checkbox" name="_selected_action" value="2" class="action-select" aria-label="选择此对象执行操作 - 画出分类器的决策区域，而不只是描述它"></td><th class="field-title"><a href="/admin/blogs/blogpost/2/change/">画出分类器的决策区域，而不只是描述它</a></th><td class="field-owner nowrap">kai</td><td class="field-date_added nowrap">2026年12月20日 15:25</td></tr>
 
 
-<tr><td class="action-checkbox"><input type="checkbox" name="_selected_action" value="1" class="action-select" aria-label="选择此对象执行操作 - 为什么我用纯 NumPy 重写 OpenCLIP 图像编码器：从 patch 到注意力"></td><th class="field-__str__"><a href="/admin/blogs/blogpost/1/change/">为什么我用纯 NumPy 重写 OpenCLIP 图像编码器：从 patch 到注意力</a></th></tr>
+<tr><td class="action-checkbox"><input type="checkbox" name="_selected_action" value="1" class="action-select" aria-label="选择此对象执行操作 - 用纯 NumPy 重写 OpenCLIP 图像编码器：从 patch 到注意力"></td><th class="field-title"><a href="/admin/blogs/blogpost/1/change/">用纯 NumPy 重写 OpenCLIP 图像编码器：从 patch 到注意力</a></th><td class="field-owner nowrap">mina</td><td class="field-date_added nowrap">2026年12月18日 20:00</td></tr>
 
 </tbody>
 </table>

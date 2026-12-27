@@ -168,7 +168,11 @@
         border-top: 1px solid var(--line);
     }
     .stat + .stat { padding-left: 28px; margin-left: 28px; border-left: 1px solid var(--line); }
-    .stat strong { display: block; font-family: var(--serif); font-size: 20px; line-height: 1.2; }
+    .stat strong {
+        display: block;
+        font-family: "Noto Serif SC", "Songti SC", "SimSun", "Noto Serif CJK SC", Georgia, serif;
+        font-size: 20px; line-height: 1.2;
+    }
     .stat span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
     .section-head {
         display: flex; align-items: baseline; justify-content: space-between;
@@ -263,11 +267,11 @@
             <article class="post-card">
                 <div class="date-block">
                     <span class="month">12月</span>
-                    <span class="day">20</span>
+                    <span class="day">18</span>
                 </div>
                 <div class="post-body">
-                    <h3><a href="/posts/1/">为什么我用纯 NumPy 重写 OpenCLIP 图像编码器：从 patch 到注意力</a></h3>
-                    <p class="meta">2026年12月20日 &middot; mina &middot; 96 字</p>
+                    <h3><a href="/posts/1/">用纯 NumPy 重写 OpenCLIP 图像编码器：从 patch 到注意力</a></h3>
+                    <p class="meta">2026年12月18日 &middot; mina &middot; 96 字</p>
                     <p class="excerpt">第一个项目要求不用 PyTorch 复现 OpenCLIP 的图像塔。整个模型是一条顺序的前馈链路，主要工作是把数组形状一步步对上。最费时间的两个地方是切 patch，以及注...</p>
                     <div class="actions">
                         <a href="/posts/1/">阅读全文 &rarr;</a>
