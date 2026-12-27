@@ -1,7 +1,7 @@
 """为本地演示创建账号和两篇初始文章。
 
 在 P3博客 目录运行（先完成 Blog 里的 migrate）：
-    ..\\.venv\\Scripts\\python.exe seed_demo.py
+    python seed_demo.py
 
 这是本地演示用的脚本，不是课程要求提交的一部分。账号只在本地有效。
 """
@@ -27,16 +27,14 @@ DEMO_PASSWORD = 'BlogDemo2026'
 ADMIN_PASSWORD = 'BlogAdmin2026'
 
 POSTS = [
-    ('mina', 'Why I rebuilt a vision encoder in plain NumPy',
-     'The first project asked for an OpenCLIP image tower without PyTorch. '
-     'The model is a single feed-forward chain, so most of the work was moving '
-     'array shapes around. The patch grid and the attention transpose were the '
-     'two places that cost me the most time.'),
-    ('kai', 'Drawing a classifier instead of describing it',
-     'The second project showed what a fitted classifier predicts. Nineteen '
-     'thousand probes give a clear picture of the decision regions, and the '
-     'probability panels show where the model is uncertain. Two classifiers with '
-     'the same accuracy can look very different.'),
+    ('mina', '为什么我用纯 NumPy 重写 OpenCLIP 图像编码器',
+     '第一个项目要求不用 PyTorch 复现 OpenCLIP 的图像塔。'
+     '整个模型是一条顺序的前馈链路，主要工作是把数组形状一步步对上。'
+     '最费时间的两个地方是切 patch，以及注意力计算里的转置。'),
+    ('kai', '画出分类器的决策区域，而不只是描述它',
+     '第二个项目展示了拟合好的分类器到底预测了什么。'
+     '近两万个网格点把决策区域画得很清楚，概率面板则显示了模型在哪些地方没有把握。'
+     '准确率接近的两个分类器，画出来可能完全不同。'),
 ]
 
 
@@ -60,9 +58,9 @@ for username, title, text in POSTS:
         title=title, owner=users[username],
         defaults={'text': text},
     )
-    print(('created' if made else 'kept   '), username, '->', post.title)
+    print(('已创建' if made else '已保留'), username, '->', post.title)
 
-print('users:', ', '.join(sorted(users)))
-print('total posts:', BlogPost.objects.count())
-print('admin superuser: gwb /', ADMIN_PASSWORD)
-print('demo users: mina and kai /', DEMO_PASSWORD)
+print('用户：', ', '.join(sorted(users)))
+print('文章总数：', BlogPost.objects.count())
+print('后台超级用户：gwb /', ADMIN_PASSWORD)
+print('演示账号：mina、kai /', DEMO_PASSWORD)

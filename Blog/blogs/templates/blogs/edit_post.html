@@ -1,15 +1,20 @@
 {% extends 'blogs/base.html' %}
 
-{% block title %}Edit post{% endblock %}
+{% block title %}编辑文章{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h1 style="font-size:22px;margin:0 0 20px">Edit post</h1>
+<a class="link-back" href="{% url 'blogs:detail' pk=post.pk %}">&larr; 返回文章</a>
+<div class="card" style="max-width:700px">
+    <p class="eyebrow">修改文章</p>
+    <h1 style="font-family:var(--serif);font-size:26px;margin:0 0 8px">编辑文章</h1>
+    <p class="muted" style="margin:0 0 26px">正在修改《{{ post.title }}》 &middot; 原标题、日期和作者保持不变，更新的是同一条记录。</p>
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Save changes</button>
-        <a class="plain" href="{% url 'blogs:detail' pk=post.pk %}" style="margin-left:14px;color:var(--muted);text-decoration:none;font-size:14px">Cancel</a>
+        <div class="form-actions">
+            <button class="btn" type="submit">保存修改</button>
+            <a href="{% url 'blogs:detail' pk=post.pk %}">取消</a>
+        </div>
     </form>
 </div>
 {% endblock %}

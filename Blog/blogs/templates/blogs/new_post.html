@@ -1,15 +1,20 @@
 {% extends 'blogs/base.html' %}
 
-{% block title %}New post{% endblock %}
+{% block title %}写文章{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h1 style="font-size:22px;margin:0 0 20px">Write a new post</h1>
+<a class="link-back" href="{% url 'blogs:home' %}">&larr; 全部文章</a>
+<div class="card" style="max-width:700px">
+    <p class="eyebrow">新建文章</p>
+    <h1 style="font-family:var(--serif);font-size:26px;margin:0 0 8px">写一篇文章</h1>
+    <p class="muted" style="margin:0 0 26px">表单只填写标题和正文；发布时间和作者由服务器自动设置。</p>
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Publish</button>
-        <a class="plain" href="{% url 'blogs:home' %}" style="margin-left:14px;color:var(--muted);text-decoration:none;font-size:14px">Cancel</a>
+        <div class="form-actions">
+            <button class="btn" type="submit">发布文章</button>
+            <a href="{% url 'blogs:home' %}">取消</a>
+        </div>
     </form>
 </div>
 {% endblock %}

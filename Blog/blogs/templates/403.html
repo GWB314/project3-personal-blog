@@ -1,12 +1,14 @@
 {% extends 'blogs/base.html' %}
 
-{% block title %}403 Forbidden{% endblock %}
+{% block title %}403 禁止访问{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h1 style="font-size:22px;margin:0 0 14px">403 Forbidden</h1>
-    <p>{{ exception }}</p>
-    <p class="muted">You are signed in as <strong>{{ user.username }}</strong>. Only the author of a post can edit it.</p>
-    <p style="margin-top:20px"><a class="button" href="{% url 'blogs:home' %}">Back to all posts</a></p>
+<div class="card" style="max-width:560px;margin:30px auto;text-align:center">
+    <p style="font-family:var(--serif);font-size:64px;line-height:1;margin:0 0 8px;color:var(--amber)">403</p>
+    <p class="eyebrow" style="margin-bottom:6px">无权访问</p>
+    <h1 style="font-family:var(--serif);font-size:24px;margin:0 0 12px">403 禁止访问</h1>
+    <p style="margin:0 0 8px">{{ exception }}</p>
+    <p class="muted" style="margin:0 0 24px">你当前登录的是 <strong>{{ user.username }}</strong>，只有文章作者才能编辑这篇文章。</p>
+    <a class="button" href="{% url 'blogs:home' %}">返回全部文章</a>
 </div>
 {% endblock %}

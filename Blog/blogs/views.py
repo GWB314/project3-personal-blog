@@ -38,7 +38,7 @@ def new_post(request):
             post = form.save(commit=False)
             post.owner = request.user
             post.save()
-            messages.success(request, 'Post published.')
+            messages.success(request, '文章已发布。')
             return redirect('blogs:detail', pk=post.pk)
     else:
         form = PostForm()
@@ -55,13 +55,13 @@ def edit_post(request, pk):
     post = get_object_or_404(BlogPost, pk=pk)
 
     if post.owner != request.user:
-        raise PermissionDenied('You can only edit your own posts.')
+        raise PermissionDenied('你只能编辑自己的文章。')
 
     if request.method == 'POST':
         form = PostForm(request.POST, instance=post)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Post updated.')
+            messages.success(request, '文章已更新。')
             return redirect('blogs:detail', pk=post.pk)
     else:
         form = PostForm(instance=post)

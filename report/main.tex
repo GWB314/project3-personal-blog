@@ -1,7 +1,7 @@
 % ============================================================
-%  深圳大学实验报告模板（SZU Experiment Report Template）
-%  Project 3: Django personal blog
-%  Compile with XeLaTeX.
+%  深圳大学实验报告模板
+%  项目三：Django 个人博客
+%  使用 XeLaTeX 编译
 % ============================================================
 
 \documentclass[a4paper,12pt]{article}
@@ -12,6 +12,7 @@
 \usepackage{fontspec}
 \usepackage{xeCJK}
 \setCJKmainfont{Noto Serif CJK SC}
+\linespread{1.15}
 
 % ----------------------------
 % 页面设置与常用宏包
@@ -30,6 +31,8 @@
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{enumitem}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
 
 % ----------------------------
 % 本人实现部分的标注配色
@@ -59,7 +62,7 @@
 % 排版微调
 % ----------------------------
 \setlength{\emergencystretch}{2em}
-\setlength{\intextsep}{6pt}
+\setlength{\intextsep}{4pt}
 \makeatletter
 \renewcommand\verbatim@font{\small\ttfamily}
 \makeatother
@@ -84,7 +87,7 @@
     {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{项目名称}}
-\underline{\makebox[8cm][c]{\large Project 3: Django Personal Blog}}}\\[0.5cm]
+\underline{\makebox[8cm][c]{\large 项目三：Django 个人博客}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
 \underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
@@ -117,81 +120,64 @@
 % 正文部分
 % ============================================================
 
-\section{Objectives}
+\section{实验目标}
 
-Project 3 asks for a personal blog built with Django. A visitor has to be able
-to read the homepage and every post without signing in. A signed-in user can
-write a new post; the author of a post can edit it later; and a different
-signed-in user has to be refused. This report describes the pages, the data
-model and the request flow of the submitted implementation, and then shows
-evidence from the working site for each of those rules.
+本项目要求用 Django 搭建一个个人博客：游客无需登录即可阅读首页和每篇文章；登录用户可以发表新文章；文章作者可以再次编辑自己的文章；其他登录用户尝试编辑时必须被拒绝。本报告说明页面的数据模型、请求流程和关键实现，并用运行中的网站截图逐项给出证据。
 
-\section{Overview}
+\section{总体设计与页面流程}
 
-A post is one row of the \texttt{BlogPost} model. It stores a title
-(\texttt{CharField}, maximum length 160), the full text, the creation time
-(\texttt{auto\_now\_add=True}) and an owner link to Django's user model. Only
-the title and the text are typed by an author: the date is set when the row is
-first saved, and the owner is always taken from the signed-in request.
+一篇文章对应 \texttt{BlogPost} 模型的一行，保存标题（最长 160 个字符）、正文、创建时间和作者。标题、正文由作者在表单中填写；创建时间在第一次保存时自动写入；作者始终取自当前登录请求，不接受浏览器提交的作者字段。
 
 \begin{lstlisting}
 class BlogPost(models.Model):
-    title = models.CharField(max_length=160)
-    text = models.TextField()
-    date_added = models.DateTimeField(auto_now_add=True)
-    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    title = models.CharField('标题', max_length=160)
+    text = models.TextField('正文')
+    date_added = models.DateTimeField('创建时间', auto_now_add=True)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL,
+                              on_delete=models.CASCADE,
+                              verbose_name='作者')
 \end{lstlisting}
 
 \begin{table}[H]
 \centering
 \small
-\caption{Pages of the blog and who may use them.}
+\caption{博客的页面与访问权限}
 \label{tab:routes}
 \begin{tabular}{lll}
 \hline
-Action & Path & Who can use it \\
+操作 & 路径 & 谁可以使用 \\
 \hline
-Browse all posts & \texttt{/} & anyone \\
-Read one post & \texttt{/posts/<pk>/} & anyone \\
-Write a post & \texttt{/posts/new/} & signed-in user \\
-Edit a post & \texttt{/posts/<pk>/edit/} & owner only \\
-Sign in / out & \texttt{/accounts/login/}, \texttt{/accounts/logout/} & anyone \\
+浏览全部文章（首页） & \texttt{/} & 任何人 \\
+阅读一篇文章 & \texttt{/posts/<pk>/} & 任何人 \\
+发表文章 & \texttt{/posts/new/} & 已登录用户 \\
+编辑文章 & \texttt{/posts/<pk>/edit/} & 仅作者本人 \\
+登录 / 退出登录 & \texttt{/accounts/login/}、\texttt{/accounts/logout/} & 有账号的用户 \\
 \hline
 \end{tabular}
 \end{table}
 
-\noindent\textbf{Page flow.} A request is sent to the project URL list in
-\texttt{Blog/urls.py}; blog paths are passed to \texttt{blogs/urls.py}, which
-picks one of four view functions in \texttt{blogs/views.py}. The view asks the
-model for data, passes the data to a template under
-\texttt{blogs/templates/blogs/}, and returns the rendered HTML.
+\noindent\textbf{页面流程。} 请求先进入项目总路由 \texttt{Blog/urls.py}，博客路径交给 \texttt{blogs/urls.py}，由它选择 \texttt{blogs/views.py} 中的四个视图函数之一。视图向模型取数据，把数据交给 \texttt{blogs/templates/blogs/} 下的模板，最后返回渲染好的 HTML。
 
 \begin{enumerate}[itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=2.4em]
-    \item \textbf{Home.} \texttt{GET /} calls \texttt{home}. It reads
-    \texttt{BlogPost.objects.order\_by('-date\_added', '-pk')} and passes all
-    rows to \texttt{home.html}; each row shows its title and date and links to
-    \texttt{/posts/<pk>/}. The view never checks \texttt{request.user} for
-    reading, so guests see the same list as signed-in users.
-    \item \textbf{One post.} \texttt{GET /posts/<pk>/} calls \texttt{detail};
-    \texttt{get\_object\_or\_404(BlogPost, pk=pk)} returns one object and
-    \texttt{detail.html} shows its full text. A missing pk gives 404.
-    \item \textbf{New post.} \texttt{GET /posts/new/} shows a blank
-    \texttt{PostForm}. A \texttt{POST} validates the form, attaches the owner
-    from \texttt{request.user}, saves one row and redirects (302) to the new
-    detail page.
-    \item \textbf{Edit post.} \texttt{GET /posts/<pk>/edit/} loads the existing
-    row into a \texttt{PostForm} with \texttt{instance=post}. A \texttt{POST}
-    validates and saves the same instance, then redirects to the detail page.
+    \item \textbf{首页。} \texttt{GET /} 调用 \texttt{home}，读取
+    \texttt{BlogPost.objects.order\_by('-date\_added', '-pk')}，把所有行交给
+    \texttt{home.html}；每行显示标题、日期和作者，并链接到
+    \texttt{/posts/<pk>/}。视图在读取时不检查 \texttt{request.user}，所以游客和登录用户看到的文章列表相同。
+    \item \textbf{文章详情。} \texttt{GET /posts/<pk>/} 调用 \texttt{detail}；
+    \texttt{get\_object\_or\_404(BlogPost, pk=pk)} 取出一篇文章，
+    \texttt{detail.html} 显示完整正文。不存在的 pk 返回 404。
+    \item \textbf{新建文章。} \texttt{GET /posts/new/} 显示空白的 \texttt{PostForm}；
+    \texttt{POST} 校验表单后，把 \texttt{request.user} 设为作者，保存一行并重定向（302）到新文章的详情页。
+    \item \textbf{编辑文章。} \texttt{GET /posts/<pk>/edit/} 把已有文章装入
+    \texttt{PostForm}（传入 \texttt{instance=post}）；\texttt{POST} 校验并保存同一个实例，再重定向到详情页。
 \end{enumerate}
 
-\section{Implementations}
+\section{关键实现}
 
-\noindent\textcolor{studentred}{\textbf{Red marks the code and interface written for this submission.}}
-Django's built-in user model, login views and admin site are used as supplied.
+\noindent\textcolor{studentred}{\textbf{红色标出的是本次提交中本人编写或修改的代码与界面。}}
+Django 自带的用户模型、登录/退出视图和后台按原样使用。
 
-Create and edit share one \texttt{PostForm} class; the \texttt{instance}
-argument decides whether \texttt{form.save()} inserts a row or updates the
-loaded one:
+新建和编辑共用一个 \texttt{PostForm} 表单类；\texttt{instance} 参数决定 \texttt{form.save()} 是新增一行还是更新已经读出的那一行：
 
 \begin{lstlisting}
 class PostForm(forms.ModelForm):
@@ -199,21 +185,18 @@ class PostForm(forms.ModelForm):
         model = BlogPost
         fields = ['title', 'text']
 ...
-form = PostForm(request.POST)                   # create
-form = PostForm(request.POST, instance=post)    # update the same row
+form = PostForm(request.POST)                    # 新建
+form = PostForm(request.POST, instance=post)     # 更新同一条记录
 \end{lstlisting}
 
-The two writing views are decorated with \texttt{@login\_required}. A guest is
-sent to \texttt{/accounts/login/?next=...} before the view body runs. In
-\texttt{edit\_post}, after the login check, the saved post is loaded and its
-owner is compared with \texttt{request.user} before the form is processed:
+两个写入视图都加了 \texttt{@login\_required} 装饰器：游客会在视图函数执行前被送到 \texttt{/accounts/login/?next=...}。在 \texttt{edit\_post} 中，登录检查之后先取出文章并比较作者，再处理表单：
 
 \begin{lstlisting}
 @login_required
 def edit_post(request, pk):
     post = get_object_or_404(BlogPost, pk=pk)
     if post.owner != request.user:
-        raise PermissionDenied('You can only edit your own posts.')
+        raise PermissionDenied('你只能编辑自己的文章。')
     if request.method == 'POST':
         form = PostForm(request.POST, instance=post)
         if form.is_valid():
@@ -222,104 +205,69 @@ def edit_post(request, pk):
     ...
 \end{lstlisting}
 
-The Edit link is only a reading aid; the 403 comes from the check above. On
-create the owner is set from \texttt{request.user}, never from the browser, and
-a successful \texttt{POST} redirects to the article (post/redirect/get).
+模板里隐藏“编辑”链接只是阅读辅助，真正的 403 来自上面的服务器端检查。新建文章时，作者一律取自 \texttt{request.user}，不接受浏览器提交的作者字段。\texttt{POST} 成功后重定向到文章详情页，因此刷新结果页不会重复提交。
 
-\section{Results}
+\section{运行结果与证据}
 
-The site ran locally with \texttt{python manage.py runserver}. The demo
-database has accounts \texttt{mina}, \texttt{kai} and superuser \texttt{gwb}.
-Figure~\ref{fig:home} is the guest homepage: introduction, both posts with
-title, date and author, and only a Sign in link.
+网站在本地用 \texttt{python manage.py runserver} 运行。演示数据库里有三个账号：\texttt{mina}、\texttt{kai} 和超级用户 \texttt{gwb}。图~\ref{fig:home} 是游客看到的首页：作者介绍、两篇文章的标题、日期和作者，右上角只有“登录”。
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.66\linewidth]{figs/01_public_homepage.png}
-    \caption{The public homepage opened without signing in. Both posts show
-    their title, date (December 20, 2026) and author; no Edit link is offered.}
+    \includegraphics[width=0.56\linewidth]{figs/01_public_homepage.png}
+    \caption{未登录游客看到的公开首页。两篇文章都显示标题、日期（2026 年 12 月 20 日）和作者，页面没有“编辑”链接。}
     \label{fig:home}
 \end{figure}
 
-Figure~\ref{fig:edit} shows the page after Mina (author) saves an edit to her
-own post: the ``Post updated.'' message and the new title are visible.
-Figure~\ref{fig:deny} shows Kai, signed in as himself, opening the same edit
-URL: HTTP 403 with ``You can only edit your own posts.'', title unchanged.
+图~\ref{fig:edit} 是作者 Mina 修改自己文章并保存后的页面：顶部出现“文章已更新。”，标题变成新的中文标题，页面仍显示作者 mina 和“编辑本文”按钮。图~\ref{fig:deny} 是 Kai 登录后打开同一个编辑地址 \texttt{/posts/1/edit/} 的结果：HTTP 403，页面提示“你只能编辑自己的文章。”，文章标题保持不变。
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.58\linewidth]{figs/03_edit_saved_mina.png}
-    \caption{An edit saved by the author Mina. The title now reads ``Why I
-    rebuilt an OpenCLIP vision encoder in plain NumPy'' and the row is still
-    post 1.}
+    \includegraphics[width=0.48\linewidth]{figs/03_edit_saved_mina.png}
+    \caption{作者 Mina 保存修改后的文章页。标题已经更新，文章编号仍是 1。}
     \label{fig:edit}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.54\linewidth]{figs/04_kai_403.png}
-    \caption{Kai, signed in as himself, opens \mbox{/posts/1/edit/}: HTTP 403,
-    and Mina's title is unchanged.}
+    \includegraphics[width=0.44\linewidth]{figs/04_kai_403.png}
+    \caption{Kai 登录后打开 \texttt{/posts/1/edit/}：服务器返回 403，页面显示“你只能编辑自己的文章。”，Mina 的标题没有被改动。}
     \label{fig:deny}
 \end{figure}
 
-Table~\ref{tab:checks} lists the checks run with Django's test client; all 24
-assertions pass.
+表~\ref{tab:checks} 是 Django 测试客户端执行的页面流程检查结果，共 24 项全部通过。
 
 \begin{table}[H]
 \centering
 \small
-\caption{Page-flow checks run with Django's test client.}
+\caption{用 Django 测试客户端执行的页面流程检查}
 \label{tab:checks}
 \begin{tabular}{lll}
 \hline
-Check & Evidence & Result \\
+检查项 & 证据 & 结果 \\
 \hline
-guest opens homepage / a post & HTTP 200, title, date, full text & PASS \\
-guest tries new / edit & HTTP 302 to \texttt{/accounts/login/} & PASS \\
-guest POST / new & no new row created & PASS \\
-Mina publishes a post & new row with owner \texttt{mina} & PASS \\
-Mina edits her title & same pk, row count unchanged & PASS \\
-empty title on edit & HTTP 200 with error, title unchanged & PASS \\
-Kai opens Mina's edit URL & HTTP 403, title unchanged & PASS \\
-admin lists BlogPost rows & HTTP 200 & PASS \\
+游客打开首页与文章页 & HTTP 200，标题、日期、全文存在 & 通过 \\
+游客访问新建 / 编辑页 & HTTP 302 跳转到 \texttt{/accounts/login/} & 通过 \\
+游客提交新建表单 & 没有新增文章 & 通过 \\
+Mina 发表文章 & 新行的作者为 \texttt{mina} & 通过 \\
+Mina 修改自己的标题 & 同一 pk，文章行数不变 & 通过 \\
+编辑时提交空标题 & HTTP 200 显示表单错误，标题不变 & 通过 \\
+Kai 打开 Mina 的编辑页 & HTTP 403，标题不变 & 通过 \\
+管理员后台列出文章 & HTTP 200 & 通过 \\
 \hline
 \end{tabular}
 \end{table}
 
-\section{Discussion}
+\section{讨论}
 
-The most important decision was to check permissions in the view rather than
-only in the template. A template can hide a link, but a user can still type
-the edit URL. The combination of \texttt{@login\_required} and the owner
-comparison covers both cases: a guest is sent to sign in (302), while a
-different signed-in user is refused with 403 and the form never runs. Both
-screenshots above come from the same URL, reached by two different accounts.
+权限检查放在视图里而不是只放在模板里：模板可以隐藏链接，但用户仍能手动输入编辑地址。\texttt{@login\_required} 与作者比较覆盖两种情况：游客被送去登录（302），其他已登录用户被 403 拒绝，表单从不执行。
 
-The edit and create forms share one \texttt{PostForm} class. On create the view
-calls \texttt{form.save(commit=False)}, adds \texttt{request.user} as owner and
-saves; on edit it passes \texttt{instance=post}, so \texttt{form.save()} updates
-the row that was loaded. The row count check confirms that an edit does not
-insert a duplicate. The same reason explains why the homepage and the article
-page always show the same title: both read the same row.
+新建和编辑共用一个 \texttt{PostForm}：新建时先 \texttt{form.save(commit=False)}，把 \texttt{request.user} 设为作者再保存；编辑时传 \texttt{instance=post}，\texttt{form.save()} 更新读出的那一行。行数断言说明编辑不会插入新文章；首页和文章页也因读取同一行而始终显示同一标题。
 
-\textbf{Limitations.} Authentication uses Django's built-in login/logout and
-session table; there is no public registration page, as the brief only asks
-for accounts for a class demonstration. The project runs with
-\texttt{DEBUG=True} and a local SQLite file, and the homepage loads all posts
-at once; it is not ready to deploy.
+\textbf{局限与不足。} 登录/退出使用 Django 自带认证和会话表；作业只要求准备演示账号，所以没有公开注册页面。项目仍运行在 \texttt{DEBUG=True} 和本地 SQLite 上，首页一次加载全部文章，尚不适合直接部署。
 
-\textbf{Next steps.} I would add registration with \texttt{UserCreationForm},
-move secrets to environment variables, add pagination and more tests before
-deploying with a production database.
+\textbf{下一步。} 后续可加入 \texttt{UserCreationForm} 注册，把密钥和调试开关移到环境变量，增加分页和测试，再部署到生产数据库。
 
-\textbf{Contributions and assistance.} The project layout (the \texttt{Blog}
-project with the \texttt{blogs} app), its code, templates, seed script and this
-report are my work; Django supplies the user model, login/logout views, admin
-site, session middleware and template engine. I used an AI assistant to help
-write the code and the report, ran the whole flow, inspected every screenshot
-and can explain every line submitted. Repository:
-\url{https://github.com/GWB314/project3-personal-blog}.
+\textbf{贡献与协助。} 项目骨架、模型、表单、视图、路由、模板、\texttt{seed\_demo.py} 和本报告均为本人完成；Django 提供用户模型、登录/退出视图、后台、会话中间件和模板引擎。编写时使用了 AI 助手辅助，我运行了完整流程并检查了全部截图，能解释提交的每一行代码。仓库：\url{https://github.com/GWB314/project3-personal-blog}。
 
 \newpage
 

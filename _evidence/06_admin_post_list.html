@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 
-<html lang="en-us" dir="ltr">
+<html lang="zh-hans" dir="ltr">
 <head>
-<title>Select blog post to change | Django site admin</title>
+<title>选择 文章 来修改 | 个人博客后台</title>
 <meta name="color-scheme" content="light dark" />
 <link rel="stylesheet" href="/static/admin/css/base.css" >
 
@@ -47,7 +47,7 @@
 <body class=" app-blogs model-blogpost change-list"
   data-admin-utc-offset="28800"
   data-admin-server-timezone="Asia/Shanghai">
-<a href="#content-start" class="skip-to-content-link">Skip to main content</a>
+<a href="#content-start" class="skip-to-content-link">跳到主要内容</a>
 <!-- Container -->
 <div id="container">
 
@@ -57,7 +57,7 @@
       <header id="header">
         <div id="branding">
         
-<div id="site-name"><a href="/admin/">Django administration</a></div>
+<div id="site-name"><a href="/admin/">个人博客后台</a></div>
 
 
         </div>
@@ -65,29 +65,29 @@
         
         <div id="user-tools">
             
-                Welcome,
+                欢迎，
                 <strong>gwb</strong>.
             
             
                 
-                    <a href="/">View site</a> /
+                    <a href="/">查看站点</a> /
                 
                 
                     
                     
                 
                 
-                <a href="/admin/password_change/">Change password</a> /
+                <a href="/admin/password_change/">修改密码</a> /
                 
                 <form id="logout-form" method="post" action="/admin/logout/">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="kOeWAB5rLEN2Lg7rlodtodVvICcbEt35Ie3lTMsjBi3YxsDgiXea6giositaFJIy">
-                    <button type="submit">Log out</button>
+                    <input type="hidden" name="csrfmiddlewaretoken" value="YQd2MeaXRdKBJg5Wc4PP7Br8ldW2EvcdCkHSqr0NB4mo4dKQKHLUtGr5vyvAxiBT">
+                    <button type="submit">注销</button>
                 </form>
                 
 <button class="theme-toggle">
-  <span class="visually-hidden theme-label-when-auto">Toggle theme (current theme: auto)</span>
-  <span class="visually-hidden theme-label-when-light">Toggle theme (current theme: light)</span>
-  <span class="visually-hidden theme-label-when-dark">Toggle theme (current theme: dark)</span>
+  <span class="visually-hidden theme-label-when-auto">切换主题（当前主题：自动）</span>
+  <span class="visually-hidden theme-label-when-light">切换主题（当前主题：浅色）</span>
+  <span class="visually-hidden theme-label-when-dark">切换主题（当前主题：深色）</span>
   <svg aria-hidden="true" class="theme-icon-when-auto">
     <use xlink:href="#icon-auto" />
   </svg>
@@ -108,12 +108,12 @@
     
     <!-- END Header -->
     
-      <nav aria-label="Breadcrumbs">
+      <nav aria-label="条形导航">
         
 <ol class="breadcrumbs">
-<li><a href="/admin/">Home</a></li>
-<li><a href="/admin/blogs/">Blogs</a></li>
-<li aria-current="page">Blog posts</li>
+<li><a href="/admin/">首页</a></li>
+<li><a href="/admin/blogs/">博客</a></li>
+<li aria-current="page">文章</li>
 </ol>
 
       </nav>
@@ -124,54 +124,38 @@
       
         
           
-<button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" aria-label="Toggle navigation"></button>
-<nav class="sticky" id="nav-sidebar" aria-label="Sidebar">
+<button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" aria-label="切换导航"></button>
+<nav class="sticky" id="nav-sidebar" aria-label="侧边栏">
   <input type="search" id="nav-filter"
-         placeholder="Start typing to filter…"
-         aria-label="Filter navigation items">
+         placeholder="开始输入以筛选..."
+         aria-label="筛选导航项目">
   
 
 
   
-    <div class="app-auth module">
+    <div class="app-blogs module current-app">
       <table>
         <caption>
-          <a href="/admin/auth/" class="section">Authentication and Authorization</a>
+          <a href="/admin/blogs/" class="section">博客</a>
         </caption>
         <thead class="visually-hidden">
           <tr>
-            <th scope="col">Model name</th>
-            <th scope="col">Add link</th>
-            <th scope="col">Change or view list link</th>
+            <th scope="col">型号名称</th>
+            <th scope="col">增加连接</th>
+            <th scope="col">更改或查看清单连接</th>
           </tr>
         </thead>
         
           
-            <tr class="model-group">
-              <th scope="row" id="auth-group">
+            <tr class="model-blogpost current-model">
+              <th scope="row" id="blogs-blogpost">
                 
-                  <a href="/admin/auth/group/">Groups</a>
-                
-              </th>
-
-              
-                <td><a href="/admin/auth/group/add/" class="addlink" aria-describedby="auth-group">Add</a></td>
-              
-
-              
-            </tr>
-          
-        
-          
-            <tr class="model-user">
-              <th scope="row" id="auth-user">
-                
-                  <a href="/admin/auth/user/">Users</a>
+                  <a href="/admin/blogs/blogpost/" aria-current="page">文章</a>
                 
               </th>
 
               
-                <td><a href="/admin/auth/user/add/" class="addlink" aria-describedby="auth-user">Add</a></td>
+                <td><a href="/admin/blogs/blogpost/add/" class="addlink" aria-describedby="blogs-blogpost">增加</a></td>
               
 
               
@@ -181,29 +165,45 @@
       </table>
     </div>
   
-    <div class="app-blogs module current-app">
+    <div class="app-auth module">
       <table>
         <caption>
-          <a href="/admin/blogs/" class="section">Blogs</a>
+          <a href="/admin/auth/" class="section">认证和授权</a>
         </caption>
         <thead class="visually-hidden">
           <tr>
-            <th scope="col">Model name</th>
-            <th scope="col">Add link</th>
-            <th scope="col">Change or view list link</th>
+            <th scope="col">型号名称</th>
+            <th scope="col">增加连接</th>
+            <th scope="col">更改或查看清单连接</th>
           </tr>
         </thead>
         
           
-            <tr class="model-blogpost current-model">
-              <th scope="row" id="blogs-blogpost">
+            <tr class="model-user">
+              <th scope="row" id="auth-user">
                 
-                  <a href="/admin/blogs/blogpost/" aria-current="page">Blog posts</a>
+                  <a href="/admin/auth/user/">用户</a>
                 
               </th>
 
               
-                <td><a href="/admin/blogs/blogpost/add/" class="addlink" aria-describedby="blogs-blogpost">Add</a></td>
+                <td><a href="/admin/auth/user/add/" class="addlink" aria-describedby="auth-user">增加</a></td>
+              
+
+              
+            </tr>
+          
+        
+          
+            <tr class="model-group">
+              <th scope="row" id="auth-group">
+                
+                  <a href="/admin/auth/group/">组</a>
+                
+              </th>
+
+              
+                <td><a href="/admin/auth/group/add/" class="addlink" aria-describedby="auth-group">增加</a></td>
               
 
               
@@ -228,7 +228,7 @@
           <div class="titles-and-tools">
             <div class="titles">
               
-              <h1>Select blog post to change</h1>
+              <h1>选择 文章 来修改</h1>
               
             </div>
             
@@ -241,7 +241,7 @@
   <li>
     
     <a href="/admin/blogs/blogpost/add/" class="addlink">
-      Add blog post
+      增加 文章
     </a>
   </li>
   
@@ -265,7 +265,7 @@
 
           
 
-          <form id="changelist-form" method="post" novalidate><input type="hidden" name="csrfmiddlewaretoken" value="kOeWAB5rLEN2Lg7rlodtodVvICcbEt35Ie3lTMsjBi3YxsDgiXea6giositaFJIy">
+          <form id="changelist-form" method="post" novalidate><input type="hidden" name="csrfmiddlewaretoken" value="YQd2MeaXRdKBJg5Wc4PP7Br8ldW2EvcdCkHSqr0NB4mo4dKQKHLUtGr5vyvAxiBT">
           
 
           
@@ -273,19 +273,19 @@
 <div class="actions">
   
     
-    <label>Action: <select name="action" required>
+    <label>动作 <select name="action" required>
   <option value="" selected>- Select an option -</option>
 
-  <option value="delete_selected">Delete selected blog posts</option>
+  <option value="delete_selected">删除所选的 文章</option>
 
 </select></label><input type="hidden" name="select_across" value="0" class="select-across">
     
     
-    <button type="submit" class="button" name="index" value="0">Run</button>
+    <button type="submit" class="button" name="index" value="0">运行</button>
     
     
     
-        <span class="action-counter" data-actions-icnt="3" aria-live="polite" aria-atomic="true">0 of 3 selected</span>
+        <span class="action-counter" data-actions-icnt="3" aria-live="polite" aria-atomic="true">3 个中 0 个被选</span>
         
     
     
@@ -302,12 +302,12 @@
 
 <th scope="col" class="action-checkbox-column">
    
-   <div class="text"><span><input type="checkbox" id="action-toggle" aria-label="Select all objects on this page for an action"></span></div>
+   <div class="text"><span><input type="checkbox" id="action-toggle" aria-label="选择此页面上的所有对象执行操作"></span></div>
    <div class="clear"></div>
 </th>
 <th scope="col" class="sortable column-__str__">
    
-   <div class="text"><a role="button" href="?o=1">Blog post</a></div>
+   <div class="text"><a role="button" href="?o=1">文章</a></div>
    <div class="clear"></div>
 </th>
 </tr>
@@ -315,13 +315,13 @@
 <tbody>
 
 
-<tr><td class="action-checkbox"><input type="checkbox" name="_selected_action" value="3" class="action-select" aria-label="Select this object for an action - A short note on why decision boundaries look jagged"></td><th class="field-__str__"><a href="/admin/blogs/blogpost/3/change/">A short note on why decision boundaries look jagged</a></th></tr>
+<tr><td class="action-checkbox"><input type="checkbox" name="_selected_action" value="5" class="action-select" aria-label="选择此对象执行操作 - 测试文章：修改后的决策边界说明"></td><th class="field-__str__"><a href="/admin/blogs/blogpost/5/change/">测试文章：修改后的决策边界说明</a></th></tr>
 
 
-<tr><td class="action-checkbox"><input type="checkbox" name="_selected_action" value="2" class="action-select" aria-label="Select this object for an action - Drawing a classifier instead of describing it"></td><th class="field-__str__"><a href="/admin/blogs/blogpost/2/change/">Drawing a classifier instead of describing it</a></th></tr>
+<tr><td class="action-checkbox"><input type="checkbox" name="_selected_action" value="2" class="action-select" aria-label="选择此对象执行操作 - 画出分类器的决策区域，而不只是描述它"></td><th class="field-__str__"><a href="/admin/blogs/blogpost/2/change/">画出分类器的决策区域，而不只是描述它</a></th></tr>
 
 
-<tr><td class="action-checkbox"><input type="checkbox" name="_selected_action" value="1" class="action-select" aria-label="Select this object for an action - Why I rebuilt a vision encoder in plain NumPy"></td><th class="field-__str__"><a href="/admin/blogs/blogpost/1/change/">Why I rebuilt a vision encoder in plain NumPy</a></th></tr>
+<tr><td class="action-checkbox"><input type="checkbox" name="_selected_action" value="1" class="action-select" aria-label="选择此对象执行操作 - 为什么我用纯 NumPy 重写 OpenCLIP 图像编码器：从 patch 到注意力"></td><th class="field-__str__"><a href="/admin/blogs/blogpost/1/change/">为什么我用纯 NumPy 重写 OpenCLIP 图像编码器：从 patch 到注意力</a></th></tr>
 
 </tbody>
 </table>
@@ -335,9 +335,9 @@
             
 
 <nav class="paginator" aria-labelledby="pagination">
-    <h2 id="pagination" class="visually-hidden">Pagination blog posts</h2>
+    <h2 id="pagination" class="visually-hidden">文章分页</h2>
     
-3 blog posts
+3 文章
 
 </nav>
 

@@ -3,11 +3,53 @@
 {% block title %}{{ post.title }}{% endblock %}
 
 {% block content %}
-<p class="meta"><a href="{% url 'blogs:home' %}" style="color:var(--muted);text-decoration:none">&larr; All posts</a></p>
-<h1 style="font-size:26px;margin:8px 0 6px">{{ post.title }}</h1>
-<p class="meta">{{ post.date_added|date:"F j, Y" }} &middot; {{ post.owner.username }}</p>
-<div style="margin:20px 0;white-space:pre-wrap">{{ post.text }}</div>
-{% if user.is_authenticated and post.owner == user %}
-    <p><a class="button" href="{% url 'blogs:edit_post' pk=post.pk %}">Edit this post</a></p>
-{% endif %}
+<style>
+    .article-head { margin-bottom: 26px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+    .article-head h1 { font-family: var(--serif); font-size: 34px; line-height: 1.25; margin: 0 0 14px; }
+    .article-body {
+        font-size: 16.5px; line-height: 1.9; color: #2b3440;
+        white-space: pre-wrap; margin: 0 0 40px; max-width: 70ch;
+    }
+    .byline {
+        display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 14px; padding: 22px 26px;
+    }
+    .byline-mark {
+        width: 46px; height: 46px; border-radius: 12px; flex: none;
+        background: var(--accent-soft); color: var(--accent);
+        font-family: var(--serif); font-weight: 700; font-size: 16px;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .byline-text { flex: 1; }
+    .byline-text strong { display: block; font-size: 15px; }
+    .byline-text span { font-size: 12.5px; color: var(--faint); }
+    .byline-actions { display: flex; align-items: center; gap: 12px; }
+    .article-foot { margin-top: 28px; }
+</style>
+
+<a class="link-back" href="{% url 'blogs:home' %}">&larr; 全部文章</a>
+
+<header class="article-head">
+    <p class="eyebrow">文章</p>
+    <h1>{{ post.title }}</h1>
+    <p class="meta">{{ post.date_added|date:"Y年n月j日" }} &middot; {{ post.owner.username }} &middot; {{ post.text|length }} 字</p>
+</header>
+
+<div class="article-body">{{ post.text }}</div>
+
+<section class="byline">
+    <div class="byline-mark">{{ post.owner.username|slice:":2"|upper }}</div>
+    <div class="byline-text">
+        <strong>作者：{{ post.owner.username }}</strong>
+        <span>发布于 {{ post.date_added|date:"Y年n月j日" }}</span>
+    </div>
+    <div class="byline-actions">
+        {% if user.is_authenticated and post.owner == user %}
+            <a class="button" href="{% url 'blogs:edit_post' pk=post.pk %}">编辑本文</a>
+        {% endif %}
+    </div>
+</section>
+
+<p class="article-foot"><a class="link-back" style="margin-bottom:0" href="{% url 'blogs:home' %}">&larr; 返回全部文章</a></p>
 {% endblock %}
